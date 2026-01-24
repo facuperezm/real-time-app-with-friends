@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useRoom } from '@/hooks/useRoom'
 
 export const Route = createFileRoute('/crear')({
   component: CrearPage,
@@ -7,18 +8,19 @@ export const Route = createFileRoute('/crear')({
 
 function CrearPage() {
   const [name, setName] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
+  const { createRoom, isLoading, error } = useRoom()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
 
-    setIsLoading(true)
-    // TODO: Create room in Supabase
-    // For now, redirect to a mock room
-    const mockCode = 'ABC12'
-    navigate({ to: '/sala/$codigo', params: { codigo: mockCode } })
+    try {
+      const { room } = await createRoom(name)
+      navigate({ to: '/sala/$codigo', params: { codigo: room.code } })
+    } catch {
+      // Error is already set in the hook
+    }
   }
 
   return (
@@ -43,6 +45,9 @@ function CrearPage() {
             required
           />
         </div>
+        {error && (
+          <p className="text-sm text-red-500">{error}</p>
+        )}
         <button
           type="submit"
           disabled={isLoading || !name.trim()}

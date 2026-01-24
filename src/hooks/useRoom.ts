@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { supabase } from '@/lib/supabase'
+import {
+  generateRoomCode,
+  DEFAULT_EMPANADA_TYPES,
+  setStoredParticipantId,
+  setStoredParticipantName,
+} from '@/lib/utils'
+import type { Tables } from '@/lib/database.types'
+
+type Room = Tables<'rooms'>
+type Participant = Tables<'participants'>
+
+interface CreateRoomResult {
+  room: Room
+  participant: Participant
+}
+
+interface UseRoomReturn {
+  createRoom: (name: string) => Promise<CreateRoomResult>
+  isLoading: boolean
+  error: string | null
+}
+
+export function useRoom(): UseRoomReturn {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const createRoom = async (name: string): Promise<CreateRoomResult> => {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      // Generate unique room code (retry if collision)
+      let code = generateRoomCode()
+      let attempts = 0
+      const maxAttempts = 5
+
+      while (attempts < maxAttempts) {
+        const { data: existingRoom } = await supabase
+          .from('rooms')
+          .select('id')
+          .eq('code', code)
+          .single()
+
+        if (!existingRoom) break
+        code = generateRoomCode()
+        attempts++
+      }
+
+      if (attempts >= maxAttempts) {
+        throw new Error('No se pudo generar un código único')
+      }
+
+      // Create room
+      const { data: room, error: roomError } = await supabase
+        .from('rooms')
+        .insert({ code })
+        .select()
+        .single()
+
+      if (roomError || !room) {
+        throw new Error(roomError?.message || 'Error al crear la sala')
+      }
+
+      // Create participant (creator)
+      const { data: participant, error: participantError } = await supabase
+        .from('participants')
+        .insert({
+          room_id: room.id,
+          name: name.trim(),
+          is_creator: true,
+          orders: {},
+        })
+        .select()
+        .single()
+
+      if (participantError || !participant) {
+        // Cleanup: delete the room if participant creation fails
+        await supabase.from('rooms').delete().eq('id', room.id)
+        throw new Error(participantError?.message || 'Error al crear participante')
+      }
+
+      // Create default empanada types
+      const empanadaTypes = DEFAULT_EMPANADA_TYPES.map((name) => ({
+        room_id: room.id,
+        name,
+        is_default: true,
+      }))
+
+      const { error: typesError } = await supabase
+        .from('empanada_types')
+        .insert(empanadaTypes)
+
+      if (typesError) {
+        console.error('Error creating empanada types:', typesError)
+        // Non-fatal: room still works, just without default types
+      }
+
+      // Store participant info in localStorage
+      setStoredParticipantId(participant.id)
+      setStoredParticipantName(name.trim())
+
+      return { room, participant }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Error desconocido'
+      setError(message)
+      throw err
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return {
+    createRoom,
+    isLoading,
+    error,
+  }
+}
