@@ -7,6 +7,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Supabase](https://img.shields.io/badge/Supabase-Realtime-3FCF8E?logo=supabase&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-Runtime-f9f1e1?logo=bun&logoColor=black)
 
 <br />
 
@@ -105,8 +106,7 @@ empanada_types
 
 ### Prerequisites
 
-- Node.js 20+
-- pnpm 9+
+- [Bun](https://bun.sh) (latest)
 - Supabase account (free tier works)
 
 ### Setup
@@ -117,14 +117,14 @@ git clone https://github.com/facuperezm/real-time-app-with-friends.git
 cd real-time-app-with-friends
 
 # Install dependencies
-pnpm install
+bun install
 
 # Configure environment
 cp .env.example .env
 # Add your Supabase URL and anon key to .env
 
 # Start development server
-pnpm dev
+bun dev
 ```
 
 ### Environment Variables
@@ -140,13 +140,13 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 
 ```bash
 # Unit tests
-pnpm test:unit
+bun test:unit
 
 # E2E tests (requires built app)
-pnpm build && pnpm test:e2e
+bun run build && bun test:e2e
 
 # E2E with UI
-pnpm test:e2e:ui
+bun test:e2e:ui
 ```
 
 ### Test Coverage
@@ -213,3 +213,4 @@ supabase/
 | **oxlint over ESLint**                | 100x faster, catches the same issues, simpler config                                         |
 | **Playwright over Cypress**           | Better multi-browser support, auto-waiting, built-in tracing                                 |
 | **JSONB for orders**                  | Flexible schema, easy aggregation, no joins needed for order display                         |
+| **Bun over pnpm/npm**                 | Faster installs, built-in test runner compatible with Vitest, simpler toolchain             |
