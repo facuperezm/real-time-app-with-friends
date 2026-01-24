@@ -5,6 +5,7 @@ import { useRealtime } from '@/hooks/useRealtime'
 import { ParticipantCard } from '@/components/ParticipantCard'
 import { OrderSummary } from '@/components/OrderSummary'
 import { EmpanadasSelector } from '@/components/EmpanadasSelector'
+import { AddCustomType } from '@/components/AddCustomType'
 import { getStoredParticipantId } from '@/lib/utils'
 
 export const Route = createFileRoute('/sala/$codigo')({
@@ -88,10 +89,13 @@ function SalaPage() {
         <section className="space-y-6">
           {/* Current user's selector */}
           {currentParticipant && (
-            <EmpanadasSelector
-              participant={currentParticipant}
-              empanadaTypes={empanadaTypes}
-            />
+            <div>
+              <EmpanadasSelector
+                participant={currentParticipant}
+                empanadaTypes={empanadaTypes}
+              />
+              <AddCustomType roomId={room.id} />
+            </div>
           )}
 
           {/* Other participants */}

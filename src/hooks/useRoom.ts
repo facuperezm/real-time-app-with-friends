@@ -25,6 +25,39 @@ export async function updateOrders(
   }
 }
 
+export async function addEmpanadaType(
+  roomId: string,
+  name: string
+): Promise<void> {
+  const trimmedName = name.trim()
+
+  if (!trimmedName) {
+    throw new Error('El nombre no puede estar vacio')
+  }
+
+  // Check for duplicates (case-insensitive)
+  const { data: existing } = await supabase
+    .from('empanada_types')
+    .select('id')
+    .eq('room_id', roomId)
+    .ilike('name', trimmedName)
+    .single()
+
+  if (existing) {
+    throw new Error('Ya existe este tipo de empanada')
+  }
+
+  const { error } = await supabase.from('empanada_types').insert({
+    room_id: roomId,
+    name: trimmedName,
+    is_default: false,
+  })
+
+  if (error) {
+    throw new Error('Error al agregar tipo de empanada')
+  }
+}
+
 interface RoomResult {
   room: Room
   participant: Participant
