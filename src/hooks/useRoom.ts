@@ -11,13 +11,14 @@ import type { Tables } from '@/lib/database.types'
 type Room = Tables<'rooms'>
 type Participant = Tables<'participants'>
 
-interface CreateRoomResult {
+interface RoomResult {
   room: Room
   participant: Participant
 }
 
 interface UseRoomReturn {
-  createRoom: (name: string) => Promise<CreateRoomResult>
+  createRoom: (name: string) => Promise<RoomResult>
+  joinRoom: (code: string, name: string) => Promise<RoomResult>
   isLoading: boolean
   error: string | null
 }
@@ -26,7 +27,7 @@ export function useRoom(): UseRoomReturn {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const createRoom = async (name: string): Promise<CreateRoomResult> => {
+  const createRoom = async (name: string): Promise<RoomResult> => {
     setIsLoading(true)
     setError(null)
 
@@ -111,8 +112,56 @@ export function useRoom(): UseRoomReturn {
     }
   }
 
+  const joinRoom = async (code: string, name: string): Promise<RoomResult> => {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      // Find room by code
+      const { data: room, error: roomError } = await supabase
+        .from('rooms')
+        .select()
+        .eq('code', code.toUpperCase())
+        .eq('is_active', true)
+        .single()
+
+      if (roomError || !room) {
+        throw new Error('Sala no encontrada o ya no está activa')
+      }
+
+      // Create participant
+      const { data: participant, error: participantError } = await supabase
+        .from('participants')
+        .insert({
+          room_id: room.id,
+          name: name.trim(),
+          is_creator: false,
+          orders: {},
+        })
+        .select()
+        .single()
+
+      if (participantError || !participant) {
+        throw new Error(participantError?.message || 'Error al unirse a la sala')
+      }
+
+      // Store participant info in localStorage
+      setStoredParticipantId(participant.id)
+      setStoredParticipantName(name.trim())
+
+      return { room, participant }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Error desconocido'
+      setError(message)
+      throw err
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   return {
     createRoom,
+    joinRoom,
     isLoading,
     error,
   }

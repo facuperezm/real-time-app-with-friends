@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useRoom } from '@/hooks/useRoom'
 
 export const Route = createFileRoute('/unirse')({
   component: UnirsePage,
@@ -8,20 +9,19 @@ export const Route = createFileRoute('/unirse')({
 function UnirsePage() {
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
   const navigate = useNavigate()
+  const { joinRoom, isLoading, error } = useRoom()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!code.trim() || !name.trim()) return
 
-    setIsLoading(true)
-    setError('')
-
-    // TODO: Validate room exists in Supabase
-    // For now, just navigate
-    navigate({ to: '/sala/$codigo', params: { codigo: code.toUpperCase() } })
+    try {
+      const { room } = await joinRoom(code, name)
+      navigate({ to: '/sala/$codigo', params: { codigo: room.code } })
+    } catch {
+      // Error is already set in the hook
+    }
   }
 
   return (
