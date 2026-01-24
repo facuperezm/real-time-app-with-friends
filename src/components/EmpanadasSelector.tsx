@@ -97,25 +97,25 @@ export function EmpanadasSelector({
           return (
             <div
               key={type.id}
-              className="flex items-center justify-between rounded-md bg-white px-3 py-2"
+              className="flex items-center justify-between gap-3 rounded-md bg-white px-3 py-2.5"
             >
-              <span className="text-gray-700">{type.name}</span>
-              <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-gray-700">{type.name}</span>
+              <div className="flex shrink-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => handleQuantityChange(type.name, -1)}
                   disabled={qty === 0}
                   className={cn(
-                    'flex h-8 w-8 items-center justify-center rounded-full transition-colors',
+                    'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
                     qty === 0
                       ? 'cursor-not-allowed bg-gray-100 text-gray-300'
                       : 'bg-orange-100 text-orange-600 hover:bg-orange-200 active:bg-orange-300'
                   )}
                   aria-label={`Quitar ${type.name}`}
                 >
-                  <Minus className="h-4 w-4" />
+                  <Minus className="h-5 w-5" />
                 </button>
-                <span className="w-8 text-center font-semibold text-gray-900">
+                <span className="w-8 text-center text-lg font-semibold text-gray-900">
                   {qty}
                 </span>
                 <button
@@ -123,14 +123,14 @@ export function EmpanadasSelector({
                   onClick={() => handleQuantityChange(type.name, 1)}
                   disabled={qty >= 99}
                   className={cn(
-                    'flex h-8 w-8 items-center justify-center rounded-full transition-colors',
+                    'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
                     qty >= 99
                       ? 'cursor-not-allowed bg-gray-100 text-gray-300'
                       : 'bg-orange-100 text-orange-600 hover:bg-orange-200 active:bg-orange-300'
                   )}
                   aria-label={`Agregar ${type.name}`}
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-5 w-5" />
                 </button>
               </div>
             </div>
