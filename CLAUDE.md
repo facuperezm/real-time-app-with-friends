@@ -1,7 +1,7 @@
 This is a real time app that will let you create a room, invite friends without authrentication just
 providing a 5-digit aphanumerical code
 
--- Always use pnpm
+- Always use pnpm
 
 ## Commits
 
