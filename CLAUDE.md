@@ -15,7 +15,7 @@ you cut will be cut again.
 
 ---
 
-- Always use pnpm
+- Always use bun
 
 ## Commits
 

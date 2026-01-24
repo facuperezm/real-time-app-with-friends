@@ -20,7 +20,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI ? 'pnpm preview' : 'pnpm run dev',
+    command: process.env.CI ? 'bun preview' : 'bun run dev',
     url: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
