@@ -6,10 +6,24 @@ import {
   setStoredParticipantId,
   setStoredParticipantName,
 } from '@/lib/utils'
-import type { Tables } from '@/lib/database.types'
+import type { Tables, Orders } from '@/lib/database.types'
 
 type Room = Tables<'rooms'>
 type Participant = Tables<'participants'>
+
+export async function updateOrders(
+  participantId: string,
+  orders: Orders
+): Promise<void> {
+  const { error } = await supabase
+    .from('participants')
+    .update({ orders })
+    .eq('id', participantId)
+
+  if (error) {
+    throw new Error('Error al actualizar pedido')
+  }
+}
 
 interface RoomResult {
   room: Room

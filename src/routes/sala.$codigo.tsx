@@ -4,6 +4,8 @@ import { Copy, Check } from 'lucide-react'
 import { useRealtime } from '@/hooks/useRealtime'
 import { ParticipantCard } from '@/components/ParticipantCard'
 import { OrderSummary } from '@/components/OrderSummary'
+import { EmpanadasSelector } from '@/components/EmpanadasSelector'
+import { getStoredParticipantId } from '@/lib/utils'
 
 export const Route = createFileRoute('/sala/$codigo')({
   component: SalaPage,
@@ -13,6 +15,9 @@ function SalaPage() {
   const { codigo } = Route.useParams()
   const { room, participants, empanadaTypes, isLoading, error } = useRealtime(codigo)
   const [codeCopied, setCodeCopied] = useState(false)
+  const currentUserId = getStoredParticipantId()
+  const currentParticipant = participants.find((p) => p.id === currentUserId)
+  const otherParticipants = participants.filter((p) => p.id !== currentUserId)
 
   const handleCopyCode = async () => {
     try {
@@ -79,23 +84,36 @@ function SalaPage() {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        {/* Participants list */}
-        <section>
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">
-            Participantes ({participants.length})
-          </h2>
-          <div className="space-y-4">
-            {participants.length > 0 ? (
-              participants.map((participant) => (
-                <ParticipantCard key={participant.id} participant={participant} />
-              ))
-            ) : (
-              <p className="text-gray-500 italic">Sin participantes aun</p>
-            )}
-          </div>
+        {/* Left column: Current user selector + other participants */}
+        <section className="space-y-6">
+          {/* Current user's selector */}
+          {currentParticipant && (
+            <EmpanadasSelector
+              participant={currentParticipant}
+              empanadaTypes={empanadaTypes}
+            />
+          )}
+
+          {/* Other participants */}
+          {otherParticipants.length > 0 && (
+            <div>
+              <h2 className="mb-4 text-lg font-semibold text-gray-900">
+                Otros Participantes ({otherParticipants.length})
+              </h2>
+              <div className="space-y-4">
+                {otherParticipants.map((participant) => (
+                  <ParticipantCard key={participant.id} participant={participant} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!currentParticipant && participants.length === 0 && (
+            <p className="text-gray-500 italic">Sin participantes aun</p>
+          )}
         </section>
 
-        {/* Order summary */}
+        {/* Right column: Order summary */}
         <section>
           <OrderSummary participants={participants} empanadaTypes={empanadaTypes} />
         </section>
