@@ -15,10 +15,9 @@ export async function updateOrders(
   participantId: string,
   orders: Orders
 ): Promise<void> {
-  const { error } = await supabase
-    .from('participants')
-    .update({ orders })
-    .eq('id', participantId)
+  const { error } = await supabase.functions.invoke('update-orders', {
+    body: { participantId, orders },
+  })
 
   if (error) {
     throw new Error('Error al actualizar pedido')
